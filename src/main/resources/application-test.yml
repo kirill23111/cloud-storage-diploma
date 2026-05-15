@@ -1,0 +1,20 @@
+spring:
+  jpa:
+    hibernate:
+      ddl-auto: create-drop
+    open-in-view: false
+  servlet:
+    multipart:
+      max-file-size: 20MB
+      max-request-size: 20MB
+
+app:
+  storage:
+    location: ./target/test-storage
+  cors:
+    allowed-origins:
+      - http://localhost:8080
+      - http://localhost:8081
+  bootstrap-users:
+    - login: test@mail.com
+      password: secret

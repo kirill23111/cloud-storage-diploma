@@ -1,0 +1,43 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: cloud-storage-postgres
+    environment:
+      POSTGRES_DB: cloud_storage
+      POSTGRES_USER: cloud_user
+      POSTGRES_PASSWORD: cloud_password
+    ports:
+      - "5433:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U cloud_user -d cloud_storage"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  app:
+    build: .
+    container_name: cloud-storage-app
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/cloud_storage
+      SPRING_DATASOURCE_USERNAME: cloud_user
+      SPRING_DATASOURCE_PASSWORD: cloud_password
+      APP_STORAGE_LOCATION: /app/storage
+      APP_CORS_ALLOWED_ORIGINS: http://localhost:8080,http://localhost:8081
+      APP_BOOTSTRAP_USERS_0_LOGIN: user@mail.com
+      APP_BOOTSTRAP_USERS_0_PASSWORD: password
+      APP_BOOTSTRAP_USERS_1_LOGIN: admin@mail.com
+      APP_BOOTSTRAP_USERS_1_PASSWORD: admin
+    ports:
+      - "8080:8080"
+    volumes:
+      - app_storage:/app/storage
+    restart: on-failure
+
+volumes:
+  postgres_data:
+  app_storage:

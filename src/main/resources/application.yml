@@ -1,0 +1,36 @@
+server:
+  port: 8080
+
+spring:
+  datasource:
+    url: jdbc:postgresql://localhost:5432/cloud_storage
+    username: cloud_user
+    password: cloud_password
+  jpa:
+    hibernate:
+      ddl-auto: update
+    open-in-view: false
+    properties:
+      hibernate:
+        format_sql: true
+  servlet:
+    multipart:
+      max-file-size: 100MB
+      max-request-size: 100MB
+
+app:
+  storage:
+    location: ./storage
+  cors:
+    allowed-origins:
+      - http://localhost:8080
+      - http://localhost:8081
+  bootstrap-users:
+    - login: user@mail.com
+      password: password
+    - login: admin@mail.com
+      password: admin
+
+logging:
+  level:
+    org.springframework.security: INFO
