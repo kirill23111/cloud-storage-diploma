@@ -18,10 +18,9 @@ import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.mock.web.MockMultipartFile;
-import ru.kirill.cloudstorage.dto.FileInfoResponse;
 import ru.kirill.cloudstorage.entity.AppUser;
 import ru.kirill.cloudstorage.entity.StoredFile;
-import ru.kirill.cloudstorage.exception.BadRequestException;
+import ru.kirill.cloudstorage.exception.DuplicateFileException;
 import ru.kirill.cloudstorage.repository.AppUserRepository;
 import ru.kirill.cloudstorage.repository.StoredFileRepository;
 
@@ -87,9 +86,9 @@ class FileServiceTest {
                 second
         ));
 
-        List<FileInfoResponse> files = fileService.list(10L, 1);
+        List<FileService.FileInfo> files = fileService.list(10L, 1);
 
-        assertThat(files).containsExactly(new FileInfoResponse("one.txt", 1L));
+        assertThat(files).containsExactly(new FileService.FileInfo("one.txt", 1L));
     }
 
     @Test
@@ -97,7 +96,7 @@ class FileServiceTest {
         when(storedFileRepository.existsByOwnerIdAndFilename(10L, "new.txt")).thenReturn(true);
 
         assertThatThrownBy(() -> fileService.rename(10L, "old.txt", "new.txt"))
-                .isInstanceOf(BadRequestException.class)
+                .isInstanceOf(DuplicateFileException.class)
                 .hasMessage("File with this name already exists");
 
         verify(storageService, never()).moveAndReturnNewPath(any(), any());

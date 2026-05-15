@@ -14,11 +14,9 @@ import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.security.crypto.password.PasswordEncoder;
-import ru.kirill.cloudstorage.dto.LoginRequest;
-import ru.kirill.cloudstorage.dto.LoginResponse;
 import ru.kirill.cloudstorage.entity.AppUser;
 import ru.kirill.cloudstorage.entity.AuthToken;
-import ru.kirill.cloudstorage.exception.BadRequestException;
+import ru.kirill.cloudstorage.exception.InvalidCredentialsException;
 import ru.kirill.cloudstorage.exception.UnauthorizedException;
 import ru.kirill.cloudstorage.repository.AppUserRepository;
 import ru.kirill.cloudstorage.repository.AuthTokenRepository;
@@ -52,9 +50,9 @@ class AuthServiceTest {
         when(passwordEncoder.matches("password", "encoded")).thenReturn(true);
         when(authTokenRepository.save(any(AuthToken.class))).thenAnswer(invocation -> invocation.getArgument(0));
 
-        LoginResponse response = authService.login(new LoginRequest("user@mail.com", "password"));
+        AuthService.AuthSession response = authService.login("user@mail.com", "password");
 
-        assertThat(response.authToken()).isNotBlank();
+        assertThat(response.token()).isNotBlank();
         verify(authTokenRepository).save(any(AuthToken.class));
     }
 
@@ -63,8 +61,8 @@ class AuthServiceTest {
         when(appUserRepository.findByLogin("user@mail.com")).thenReturn(Optional.of(user));
         when(passwordEncoder.matches("wrong", "encoded")).thenReturn(false);
 
-        assertThatThrownBy(() -> authService.login(new LoginRequest("user@mail.com", "wrong")))
-                .isInstanceOf(BadRequestException.class)
+        assertThatThrownBy(() -> authService.login("user@mail.com", "wrong"))
+                .isInstanceOf(InvalidCredentialsException.class)
                 .hasMessage("Bad credentials");
     }
 
